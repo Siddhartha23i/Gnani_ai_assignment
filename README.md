@@ -9,6 +9,12 @@ Audio and transcripts stay in your browser.
 
 Speech Atlas converts conversational recordings into mono speech clips, Indic transcripts, language labels and auditable filtering decisions. The private assignment release contains 973 candidates. The default training manifest contains 951. Another 22 require review.
 
+## Held-out evaluation
+
+**14.7% automated acceptance rate.** Of 204 clips from 10 recordings, 30 passed and 174 were flagged. Transcription accuracy was not measured.
+
+The most common flags were duration under 1 second (64), low transcript confidence (39), low word confidence (37) and text integrity issues (36). A clip can have multiple flags. [Evaluation details](REPORT.md#evaluation-and-limits)
+
 ## Architecture
 
 ![Speech Atlas processing, validation and private review architecture](architecture.svg)
