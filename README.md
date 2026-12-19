@@ -11,7 +11,7 @@ The dashboard shows aggregate results. To hear a clip and compare transcripts, c
 <details>
 <summary>Why does Training show 973 clips?</summary>
 
-The archive keeps 22 flagged clips alongside the 951 selected for training. Choose **Training → Default subset** to exclude them. For training code, read `all-clips/train.jsonl` from `Candidates-973.zip`.
+The archive keeps 22 flagged clips alongside the 951 selected for training. Choose **Training → Default subset** to exclude them. For training code, read `all-clips/train.jsonl` from `ASR-Training-Dataset.zip`.
 
 </details>
 

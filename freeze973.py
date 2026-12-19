@@ -54,10 +54,10 @@ def build():
         card['peaks']=peaks(raw,dict(r,start=0,end=round(16000*r['duration'])))
         cards[k]=card
     def lines(items):return ''.join(json.dumps(r,ensure_ascii=False,allow_nan=False)+'\n' for r in items)
-    for name,items in [('Candidates-973',train),('Review-all',list(rows.values()))]:
+    for name,items in [('ASR-Training-Dataset',train),('Review-all',list(rows.values()))]:
         info=dict(playable=len(items),training=973,withheld=762,tiers=Counter(r['training_tier'] for r in train),
                   routes=Counter(r['route'] for r in items),recordings=len({r['source'] for r in items}),
-                  seconds=sum(r['duration'] for r in items if r.get('training_tier')!='resegmented' or name=='Candidates-973'))
+                  seconds=sum(r['duration'] for r in items if r.get('training_tier')!='resegmented' or name=='ASR-Training-Dataset'))
         payload=json.dumps(dict(info=info,rows=[cards[r['id']] for r in items]),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
         html=Path('explorer.html').read_text(encoding='utf8').replace('/*DATA*/',payload)
         with zipfile.ZipFile(OUTPUT/(name+'.zip'),'w',zipfile.ZIP_DEFLATED,compresslevel=1) as z:

@@ -35,7 +35,10 @@ def inspect(path, count, prefix):
         return rows
 
 def main(root):
-    candidates=inspect(root/'Candidates-973.zip',973,'all-clips/')
+    archive = root / 'ASR-Training-Dataset.zip'
+    if not archive.exists():
+        archive = root / 'Candidates-973.zip'  # Original release
+    candidates=inspect(archive,973,'all-clips/')
     test=inspect(root/'Test-204.zip',204,'')
     for key in ('source_sha256','clip_sha256'):
         require(not {r[key] for r in test.values()} & {r[key] for r in candidates.values()},'Test overlap')

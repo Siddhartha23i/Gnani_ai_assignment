@@ -4,7 +4,7 @@
 
 ## Release 04
 
-Use **`all-clips/train.jsonl`** in `Candidates-973.zip` for the 951 selected clips. The other 22 are in `all-clips/review-first.jsonl` because of language uncertainty, conflicting language or channel evidence, or text integrity warnings.
+Use **`all-clips/train.jsonl`** in `ASR-Training-Dataset.zip` for the 951 selected clips. The other 22 are in `all-clips/review-first.jsonl` because of language uncertainty, conflicting language or channel evidence, or text integrity warnings.
 
 | Stage | Count | Coverage |
 |---|---:|---|
