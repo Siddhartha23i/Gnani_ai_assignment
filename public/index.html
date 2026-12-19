@@ -200,7 +200,7 @@ body:not(.loaded)>header,body:not(.loaded)>main,.loaded #welcome{display:none}
 <canvas id="decoration" aria-hidden="true"></canvas>
 <div class="cap">Dataset curation &nbsp; / &nbsp; Release 04</div>
 <h1>Multilingual speech library</h1>
-<p>Explore how 82 recordings became 973 training candidates. Open the private review archive to hear clips and compare transcripts.</p>
+<p>Explore how 82 recordings became 951 training clips. Open the private review archive to hear clips and compare transcripts.</p>
 <button id="openArchive"><span data-i="folder"></span>Open review ZIP</button>
 <input type="file" hidden id="archive" accept=".zip">
 <small>Read locally in this tab. Audio and transcripts stay on your device.</small>
@@ -208,20 +208,19 @@ body:not(.loaded)>header,body:not(.loaded)>main,.loaded #welcome{display:none}
 </section>
 <div class="stats">
  <div class="stat all"><span class="icon" data-i="wave"></span><div><small>Initial segments</small><b>5,585</b></div></div>
- <div class="stat reserved"><span class="icon" data-i="clock"></span><div><small>Candidate audio</small><b>1h 07m</b></div></div>
- <div class="stat review"><span class="icon" data-i="review"></span><div><small>Review flags</small><b>22</b></div></div>
- <div class="stat silver"><span class="icon" data-i="silver"></span><div><small>Training candidates</small><b>973</b></div></div>
+ <div class="stat reserved"><span class="icon" data-i="clock"></span><div><small>Training audio</small><b>1h 06m</b></div></div>
+ <div class="stat review"><span class="icon" data-i="review"></span><div><small>Training languages</small><b>5</b></div></div>
+ <div class="stat silver"><span class="icon" data-i="silver"></span><div><small>Training clips</small><b>951</b></div></div>
 </div>
 <div class="charts">
- <article class="panel chart"><h2>Training languages</h2><p>IndicConformer targets · 67 minutes of mono audio</p><div id="langBars"></div></article>
- <article class="panel chart"><h2>Training candidates</h2><p>Automatic screening · no human accuracy claim</p>
-<div class="segmentBar"><span style="flex:951;background:#14997c"></span><span style="flex:22;background:#b66c21"></span></div>
-<div class="tierLine"><i class="dot" style="color:#14997c"></i>Default subset<span class="muted">No open flags</span><b>951</b></div>
-<div class="tierLine"><i class="dot" style="color:#b66c21"></i>Review first<span class="muted">Language or text</span><b>22</b></div>
+ <article class="panel chart"><h2>Training languages</h2><p>IndicConformer targets Ã‚Â· 66 minutes of mono audio</p><div id="langBars"></div></article>
+ <article class="panel chart"><h2>Dataset split</h2><p>Automatic screening Ã‚Â· no human accuracy claim</p>
+<div class="segmentBar"><span style="flex:951;background:#14997c"></span><span style="flex:204;background:#6355d6"></span></div>
+<div class="tierLine"><i class="dot" style="color:#14997c"></i>Training<span class="muted">No open flags</span><b>951</b></div>
 <div class="tierLine"><i class="dot" style="color:#6355d6"></i>Held out<span class="muted">Separate test clips</span><b>204</b></div>
 </article>
 </div>
-<footer>973 candidates include 47 rebuilt utterances. The 204 test clips come from 10 separate recordings. Model agreement measures consistency, not accuracy.</footer>
+<footer>Training counts follow train.jsonl. The 204 test clips come from 10 separate recordings. Model agreement measures consistency, not accuracy.</footer>
 </div>
 </section>
 <script>
@@ -233,8 +232,8 @@ body:not(.loaded)>header,body:not(.loaded)>main,.loaded #welcome{display:none}
   const t=i/112, a=Math.sin(12*t+.6)**2, y=6+190*a*(.52+.48*Math.cos(39*t)**2)+32*Math.sin(90*t)**2;
   ctx.fillStyle=i<65?'#7adcd1':'#aea9ff';ctx.beginPath();ctx.roundRect(i*9.5,270-y,5,2*y,2.5);ctx.fill();
  }
- for(const [name,n] of [['Kannada',441],['Bengali',229],['Tamil',163],['Hindi',108],['Gujarati',30],['Urdu',2]]){
-  el('langBars').insertAdjacentHTML('beforeend','<div class="metric"><span>'+name+'</span><span class="track"><i style="width:'+100*n/441+'%"></i></span><b>'+n+'</b></div>');
+ for(const [name,n] of [['Kannada',438],['Bengali',225],['Tamil',158],['Hindi',100],['Gujarati',30]]){
+  el('langBars').insertAdjacentHTML('beforeend','<div class="metric"><span>'+name+'</span><span class="track"><i style="width:'+100*n/438+'%"></i></span><b>'+n+'</b></div>');
  }
  // Read only our standard, non-ZIP64 archives. Ignore all executable content in them.
  async function indexZip(file){
