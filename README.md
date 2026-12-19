@@ -13,6 +13,8 @@ Speech Atlas converts conversational recordings into mono speech clips, Indic tr
 
 ![Speech Atlas processing, validation and private review architecture](architecture.svg)
 
+**IndicConformer CTC generates the training transcripts.** Whisper Large V3 identifies the language and produces a reference transcript for comparison.
+
 The batch runner follows the top two rows. The recovery passes were used for the assignment release. The Vercel site serves the viewer and aggregate statistics. A reviewer can open a private ZIP in the browser without transferring it to the site.
 
 [Dataset report and evaluation](REPORT.md) · [Batch entry point](pipeline.py) · [Release verifier](verify_submission.py)
