@@ -10,7 +10,7 @@ New-Item -ItemType Directory -Force models/tiny | Out-Null
 foreach($name in $hashes.Keys){
  $path=Join-Path models/tiny $name
  if(!(Test-Path $path)){
-  curl.exe -fsSL --retry 3 "https://huggingface.co/Systran/faster-whisper-tiny/resolve/$revision/$name" -o "$path.part"
+  curl -fsSL --retry 3 "https://huggingface.co/Systran/faster-whisper-tiny/resolve/$revision/$name" -o "$path.part"
   if($LASTEXITCODE -or (Get-FileHash "$path.part").Hash -ne $hashes[$name]){throw "Download failed for $name"}
   Move-Item -LiteralPath "$path.part" -Destination $path
  }

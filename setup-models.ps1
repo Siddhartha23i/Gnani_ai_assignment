@@ -14,7 +14,7 @@ $expected=@{
 foreach($name in $files.Keys){
  $path=Join-Path models $name
  if(!(Test-Path $path)){
-  curl.exe -fsSL --retry 3 $files[$name] -o "$path.part"
+  curl -fsSL --retry 3 $files[$name] -o "$path.part"
   if($LASTEXITCODE -or (Get-FileHash "$path.part").Hash -ne $expected[$name]){throw "Download failed for $name"}
   Move-Item -LiteralPath "$path.part" -Destination $path
  }

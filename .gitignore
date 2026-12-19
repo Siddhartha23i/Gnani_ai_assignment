@@ -1,15 +1,33 @@
 /data/
 /outputs/
 /models/
-*.wav
-*.zip
+
+# Private media and archives, including mixed-case extensions
+*.[aA][aA][cC]
+*.[aA][iI][fF]
+*.[aA][iI][fF][fF]
+*.[fF][lL][aA][cC]
+*.[mM]4[aA]
+*.[mM]4[bB]
+*.[mM][kK][aA]
+*.[mM][pP]3
+*.[mM][pP]4
+*.[oO][gG][gG]
+*.[oO][pP][uU][sS]
+*.[wW][aA][vV]
+*.[wW][aA][vV][eE]
+*.[wW][eE][bB][mM]
+*.[wW][mM][aA]
+*.[zZ][iI][pP]
+
 .env
 .venv/
 __pycache__/
 *.jsonl
 .ipynb_checkpoints/
 /large-v3-results/
-/human-labels*.json
+/human-labels*.json
+
 /dataset/
 /preview.html
 /deliverables/
@@ -24,10 +42,6 @@ speech-atlas-*.csv
 .env.*
 *.pem
 *.key
-*.mp3
-*.m4a
-*.flac
-*.ogg
 
 .vercel/
 downloads/

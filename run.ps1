@@ -8,10 +8,11 @@ $ErrorActionPreference='Stop'
 $src=(Resolve-Path -LiteralPath $InputPath).Path
 Push-Location $PSScriptRoot
 try {
-    $py='.venv/Scripts/python.exe'
+    $py = if ($IsWindows) { '.venv/Scripts/python.exe' } else { '.venv/bin/python' }
     if(!(Test-Path $py)){
         Write-Host 'Creating Python environment...'
-        python -m venv .venv
+        $bootstrap = if ($IsWindows) { 'python' } else { 'python3.11' }
+        & $bootstrap -m venv .venv
         if($LASTEXITCODE){throw 'Could not create .venv. Install Python 3.11 and check PATH.'}
     }
     $lock=(Get-FileHash requirements-asr.lock).Hash

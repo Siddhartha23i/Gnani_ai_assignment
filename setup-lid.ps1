@@ -4,7 +4,7 @@ New-Item -ItemType Directory -Force models/lid | Out-Null
 foreach($file in 'config.json','preprocessor_config.json','onnx/model_q4.onnx'){
  $dest='models/lid/'+(Split-Path $file -Leaf)
  if(!(Test-Path $dest)){
- curl.exe --retry 3 -fsSL "$base/$file" -o "$dest.part"
+ curl --retry 3 -fsSL "$base/$file" -o "$dest.part"
  if($LASTEXITCODE){throw "Failed $file"}
  Move-Item -LiteralPath "$dest.part" -Destination $dest
  }

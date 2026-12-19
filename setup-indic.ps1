@@ -7,7 +7,7 @@ foreach($name in 'README.md','languages.json','mel_filters.f32','ctc_decoder.onn
  $file="models/indic/$name"
  $spec=$m.siblings | Where-Object rfilename -eq $name
  if(!(Test-Path $file)){
-  curl.exe -fsSL --retry 3 "https://huggingface.co/$id/resolve/$rev/$name" -o "$file.part"
+  curl -fsSL --retry 3 "https://huggingface.co/$id/resolve/$rev/$name" -o "$file.part"
   if($LASTEXITCODE){throw $name}
   Move-Item -LiteralPath "$file.part" -Destination $file
  }
