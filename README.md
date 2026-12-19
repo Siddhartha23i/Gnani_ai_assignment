@@ -1,4 +1,11 @@
-# Speech Atlas
+# Speech Atlas | [Live dashboard](https://speech-atlas.vercel.app/)
+
+Explore the dataset statistics without downloading anything. To listen to clips and compare transcripts, use the private ZIP provided separately.
+
+1. Click **Open review ZIP** and select `Review-all.zip` without extracting it.
+2. Choose **Training** and filter by **Default subset** to see the 951 training clips.
+
+Audio and transcripts stay in your browser.
 
 Speech Atlas converts conversational recordings into mono speech clips, Indic transcripts, language labels and auditable filtering decisions. The private assignment release contains 973 candidates. The default training manifest contains 951. Another 22 require review.
 
