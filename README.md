@@ -1,6 +1,6 @@
 # Speech Atlas | [Live dashboard](https://speech-atlas.vercel.app/)
 
-**951 training clips · 5 languages · 1 h 06 min** of speech from 82 source recordings.
+Speech Atlas turns multilingual conversations into speaker-labelled audio clips and transcripts. From 82 recordings, 951 clips passed screening for training.
 
 [Language breakdown](REPORT.md#languages) · [Selection rules](REPORT.md#selection-rules) · [Run locally](#run-locally) · [Evaluation](#held-out-evaluation)
 
