@@ -1,6 +1,6 @@
 # Speech Atlas | [Live dashboard](https://speech-atlas.vercel.app/)
 
-Speech Atlas turns multilingual conversations into speaker-labelled audio clips and transcripts. From 82 recordings, 951 clips passed screening for training. Another 22 need review.
+Speech Atlas turns multilingual conversations into speaker-labelled audio clips and transcripts. From 82 recordings, 951 clips passed screening for training.
 
 ## Explore the dataset
 
