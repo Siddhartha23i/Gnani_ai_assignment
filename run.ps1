@@ -23,23 +23,23 @@ try {
         $lock | Set-Content .venv/asr-lock
     }
     Write-Host 'Checking speech and speaker models...'
-    if(!(Test-Path models/speaker.onnx) -or !(Test-Path models/silero_vad.onnx) -or !(Test-Path models/sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx)){./setup-models.ps1}
+    if(!(Test-Path models/speaker.onnx) -or !(Test-Path models/silero_vad.onnx) -or !(Test-Path models/sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx)){& (Join-Path $PSScriptRoot 'scripts/setup/setup-models.ps1')}
     $opts=@()
     if($CheckLanguage){
         if($Smoke){throw 'Use CheckLanguage with the full run.'}
-        ./setup-lid.ps1
+        & (Join-Path $PSScriptRoot 'scripts/setup/setup-lid.ps1')
         $opts+='--check-language'
     }
     if($Smoke){
-        ./setup-asr.ps1
+        & (Join-Path $PSScriptRoot 'scripts/setup/setup-asr.ps1')
         $opts+='--smoke'
     }elseif(@('encoder.onnx','ctc_decoder.onnx','languages.json','mel_filters.f32') | Where-Object {!(Test-Path "models/indic/$_")}){
         Write-Host 'Downloading IndicConformer (about 680 MB)...'
-        ./setup-indic.ps1
+        & (Join-Path $PSScriptRoot 'scripts/setup/setup-indic.ps1')
     }
     if(!$Smoke -and !(Test-Path models/large-v3/model.bin)){
         Write-Host 'First transcription will download Whisper Large V3 (about 3 GB).'
     }
-    & $py pipeline.py $src --device $Device @opts
+    & $py -m src.pipeline $src --device $Device @opts
     if($LASTEXITCODE){throw 'Pipeline stopped. See diagnostics above.'}
 } finally { Pop-Location }

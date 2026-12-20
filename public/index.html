@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Speech Atlas · Audio library</title>
+<title>Speech Atlas · Multilingual ASR Dataset Explorer</title>
 <style>
 :root{--ink:#161d35;--sub:#626c85;--line:#e1e5ef;--accent:#5546da;--light:#f0efff;--green:#087c66;--shadow:0 2px 5px #18204b05;--paper:#fff}
 *{box-sizing:border-box}
@@ -176,7 +176,7 @@ body:not(.loaded)>header,body:not(.loaded)>main,.loaded #welcome{display:none}
 #decoration{position:absolute;right:0;top:0;width:46%;height:100%;z-index:-1;opacity:.94;mask-image:linear-gradient(to right,transparent,#000 28%)}
 #openArchive{background:#fff;color:#3d348d;padding:11px 17px;margin:22px 0 0}
 .welcomeHero small{margin:10px 0 0;color:#c7c8ea}
-#welcome .stats{margin-top:20px;grid-template-columns:repeat(4,1fr);gap:16px}
+#welcome .stats{display:grid;margin-top:20px;grid-template-columns:repeat(4,1fr);gap:16px}
 #welcome .stat{padding:18px 19px}
 #welcome .stat b{font-size:26px}
 #welcome .stat small{white-space:normal}
@@ -198,8 +198,8 @@ body:not(.loaded)>header,body:not(.loaded)>main,.loaded #welcome{display:none}
 <div class="wrap">
 <section class="welcomeHero">
 <canvas id="decoration" aria-hidden="true"></canvas>
-<div class="cap">Dataset curation &nbsp; / &nbsp; Release 04</div>
-<h1>Multilingual speech library</h1>
+<div class="cap">Speech Atlas &nbsp; / &nbsp; Dataset Curation</div>
+<h1>Multilingual ASR Dataset Explorer</h1>
 <p>Explore how 82 recordings became 951 training clips. Open the private review archive to hear clips and compare transcripts.</p>
 <button id="openArchive"><span data-i="folder"></span>Open review ZIP</button>
 <input type="file" hidden id="archive" accept=".zip">
@@ -369,9 +369,9 @@ body:not(.loaded)>header,body:not(.loaded)>main,.loaded #welcome{display:none}
  <div class="spread"><h2>Reading the library</h2><button class="square" id="close" aria-label="Close" data-i="close"></button></div>
  <h3>Listening</h3><p>Choose a row to inspect it. Press Space to play or pause, and use the left and right arrows to switch clips. Drag the waveform to seek. Waveform height is scaled per clip.</p>
  <h3>Transcript source</h3><p>IndicConformer generates the primary text. The comparison shows Whisper Large V3 or SraVaani TDT, depending on the validation pass. Context hints select a vocabulary for review only. They do not establish the language. A blank means the model returned no text or the language could not be routed.</p>
- <h3>Understanding scores</h3><p>The score comes from the indicated language model. Character difference compares normalized text. A low difference means the models agree. Neither number measures accuracy against a human reference.</p>
+ <h3>Understanding scores</h3><p>The score comes from the indicated language model. Character difference compares normalised text. A low difference means the models agree. Neither number measures accuracy against a human reference.</p>
  <h3>Model verified</h3><p>The badge marks the recorded agreement decision. Some extended candidates were retained after rechecking a difference between 20% and 25%. This is transcript agreement only. The clip may still need speaker, language, alignment or audio review. The training filter has additional requirements.</p>
- <h3>Selection decisions</h3><p>Training marks the machine-selected subset. Where present, the extended tier uses language scores of at least 80% and at most 25% text difference. The original and rechecked tiers use 85% and 20%. Review and retranscribe need further work. Reserved clips are excluded from training. No transcript is human certified. Speaker IDs are local to a recording and channel. Channel numbering starts at zero.</p>
+ <h3>Selection decisions</h3><p>Training lists all candidates. Choose Default subset to exclude flagged clips. Where present, the extended tier uses language scores of at least 80% and at most 25% text difference. The original and rechecked tiers use 85% and 20%. Review and retranscribe need further work. Reserved clips are excluded from training. No transcript is human certified. Speaker IDs are local to a recording and channel. Channel numbering starts at zero.</p>
  <h3>Private export</h3><p>Export CSV saves metadata and both model outputs for the current matches. In Insights it exports the full library. Use the JSONL files for exact text. Keep audio and transcripts private.</p>
  <h3>Review notes</h3><p>Add a note or correction in the player. Download Notes before closing or refreshing this tab. Notes stay in memory and never change the dataset.</p>
 </dialog>
@@ -649,7 +649,7 @@ const charts=[
  ['Indic transcripts','The language hint determines which vocabulary the decoder uses.','coverage',countBy(rows,coverage),k=>coverageNames[k],'#6658e7'],
  ['Screened language','Unresolved clips retain the original uncertainty flag.','language',countBy(rows,r=>r.language),lang,'#179582'],
  ['Clip duration','Duration after segmentation, including natural pauses.','length',Object.keys(durations).map(k=>[k,rows.filter(r=>bucket(r)===k).length]),k=>durations[k],'#6388da'],
- ['Model comparison','Normalized character difference where both models returned text.','delta',countBy(rows,compare),k=>deltaNames[k],'#835ac4'],
+ ['Model comparison','Normalised character difference where both models returned text.','delta',countBy(rows,compare),k=>deltaNames[k],'#835ac4'],
  ['Original review reasons','A clip can have several reasons. Select a bar to inspect those clips.','reason',countBy(rows.flatMap(r=>r.reasons),v=>v),label,'#d4904e'],
  ['Whisper text checks','These checks describe the comparison text only.','issue',countBy(rows,r=>r.text_issue||'clear'),k=>issueNames[k],'#ad6187']
 ];

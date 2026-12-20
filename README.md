@@ -1,71 +1,47 @@
-# Speech Atlas | [Live dashboard](https://speech-atlas.vercel.app/)
+# Speech Atlas
 
-Speech Atlas turns multilingual conversations into speaker-labelled audio clips and transcripts. From 82 recordings, 951 clips passed screening for training.
+### Multilingual ASR Dataset Curation Pipeline
 
-[Language breakdown](REPORT.md#languages) · [Selection rules](REPORT.md#selection-rules) · [Run locally](#run-locally) · [Evaluation](#held-out-evaluation)
+**[Live Dashboard ↗](https://speech-atlas.vercel.app/)** · [Technical Report](REPORT.md) · [Reproducibility Guide](docs/reproducibility.md)
 
-## Listen and compare
+Speech Atlas is an end-to-end dataset curation pipeline that converts unlabelled multilingual conversations into speaker-labelled audio segments, automatically validated transcripts and structured metadata for ASR training.
 
-The dashboard shows aggregate results. To hear a clip and compare transcripts, choose **Open review ZIP** and select `Review-all.zip` without extracting it. Audio and text stay in your browser.
+From 82 supplied recordings, the pipeline selected **951 audio–transcript pairs across five languages**, totalling approximately 66 minutes of speech.
 
-<details>
-<summary>Why does Training show 973 clips?</summary>
+## Explore the dataset
 
-The archive keeps 22 flagged clips alongside the 951 selected for training. Choose **Training → Default subset** to exclude them. For training code, read `all-clips/train.jsonl` from `ASR-Training-Dataset.zip`.
+Both archives are shared privately with the evaluator.
 
-</details>
+| Archive | Contents |
+|---|---|
+| `ASR-TRAINING-DATASET.ZIP` | 951 training samples and 22 additional samples reserved for human review. |
+| `Review-all.zip` | Full review collection with audio, transcripts and screening decisions |
 
-## Architecture
+On the dashboard, select **Open review ZIP** and choose `Review-all.zip` without extracting it. Audio and transcripts stay in your browser. For training, use `all-clips/train.jsonl` in the training archive.
 
-[![Speech Atlas pipeline from recording to private review](architecture.svg)](architecture.svg)
+## Pipeline architecture
 
-IndicConformer CTC writes the transcript in the original script. Whisper Large V3 predicts the language. Whisper or SraVaani supplies a second transcript for comparison.
+![Speech Atlas pipeline with separate paths for training, evaluation, recovery and human review](architecture.svg)
+
+## How training samples are selected
+
+- [Segmentation](src/segmentation/) detects speech and separates speaker turns into 16 kHz mono clips.
+- [Language identification](src/language/) combines Whisper predictions, neighbouring turns and optional MMS checks.
+- [Transcription](src/transcription/) uses IndicConformer CTC to preserve the original script.
+- [Validation](src/validation/) compares IndicConformer transcripts against independent predictions from Whisper or SraVaani and flags repetition, missing speech, timing errors and language conflicts.
+
+Each selected clip retains source timestamps, speaker ID, language and validation evidence. [Assignment-specific recovery](docs/reproducibility.md#historical-reconstruction) runs separately.
 
 ## Run locally
 
-Install PowerShell 7, Python 3.11 with `venv`, Git, curl and tar with bzip2 support. Run from the repository root with an audio file, folder or ZIP.
+Use Python 3.11, PowerShell 7 and the [documented prerequisites](docs/reproducibility.md#fresh-audio).
 
-**Windows** (PowerShell 7)
-
-~~~powershell
+```powershell
 .\run.ps1 "D:\Audio\new-batch" -CheckLanguage
-~~~
+```
 
-**Linux and macOS** (Bash or Zsh)
+The first run prepares the environment and downloads the required models.
 
-~~~bash
-python3.11 --version
-pwsh -File ./run.ps1 "$HOME/Audio/new-batch" -CheckLanguage
-~~~
+## Evaluation
 
-On Linux, install the matching Python venv package if needed. On macOS, use a native Python build for your Mac. The Linux and macOS commands require compatible wheels for the [pinned dependencies](requirements-asr.lock). Only Windows has been tested locally.
-
-The first run downloads the models. The [batch runner](pipeline.py) runs the baseline. The assignment also used [separate recovery passes](REPORT.md#selection-rules).
-
-<details>
-<summary>Where do I find the results?</summary>
-
-Open the run directory printed in the terminal.
-
-| File | Use |
-|---|---|
-| `explorer/dashboard.html` | Listen to clips and inspect decisions |
-| `explorer/training/metadata.jsonl` | Read selected Indic transcripts and metadata |
-| `outputs/input-map.jsonl` | Check for input decoding errors |
-
-</details>
-
-## Automated tests
-
-After setup, run the suite from the repository root. The silence detection test skips if the Silero model is missing.
-
-| Platform | Command |
-|---|---|
-| Windows | `.\.venv\Scripts\python.exe -m unittest discover` |
-| Linux and macOS | `.venv/bin/python -m unittest discover` |
-
-## Held-out evaluation
-
-**14.7% automated acceptance rate.** Of 204 clips from 10 recordings, 30 passed and 174 were flagged. Transcription accuracy was not measured.
-
-The most common flags were duration under one second (64), low transcript confidence (39), low word confidence (37) and text integrity issues (36). Flags overlap. [See the evaluation and its limits](REPORT.md#evaluation-and-limits).
+The automated quality filters were evaluated on 204 reserved audio clips. The [technical report](REPORT.md#evaluation-and-limits) documents acceptance rates, rejection reasons and limitations. Transcription accuracy against human references has yet to be measured.

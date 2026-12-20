@@ -20,6 +20,8 @@ packaging==26.4
 protobuf==7.37.0
 pycparser==3.12
 pyyaml==6.0.5
+# SraVaani recovery uses SentencePiece to decode token IDs.
+sentencepiece==0.2.1
 sherpa-onnx==2.0.4
 sherpa-onnx-core==2.0.4
 soundfile==0.13.1
