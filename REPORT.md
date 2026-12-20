@@ -2,9 +2,11 @@
 
 [Dashboard](https://speech-atlas.vercel.app/) · [Run locally](README.md#run-locally) · [Languages](#languages) · [Selection rules](#selection-rules) · [Evaluation](#evaluation-and-limits)
 
+Speech Atlas combines speaker diarisation, multilingual transcription and independent validation to curate training data for automatic speech recognition. The pipeline weighs language predictions, acoustic evidence and confidence scores, flagging unresolved disagreements for human review.
+
 ## Dataset composition
 
-Use **`all-clips/train.jsonl`** in `ASR-TRAINING-DATASET.ZIP` for the 951 selected clips. The other 22 are in `all-clips/review-first.jsonl` because of language uncertainty, conflicting language or channel evidence, or text integrity warnings.
+Use `all-clips/train.jsonl` in `ASR-TRAINING-DATASET.ZIP` for training. The 22 candidates in `all-clips/review-first.jsonl` require human review for language, channel or text integrity concerns.
 
 | Stage | Count | Coverage |
 |---|---:|---|
@@ -14,9 +16,12 @@ Use **`all-clips/train.jsonl`** in `ASR-TRAINING-DATASET.ZIP` for the 951 select
 | Candidates | 973 clips | 1 h 07 min 32 s across 36 recordings |
 | Training manifest | **951 clips** | **1 h 06 min 02 s** |
 
-Training on the full review archive would duplicate some speech. Durations sum across channels, which can share recording time.
+The review archive includes overlapping cuts. Summed channel durations can exceed elapsed recording time.
 
-## Languages
+<a name="languages"></a>
+
+<details>
+<summary><strong>Language distribution</strong></summary>
 
 | Language | Training | Flagged | Candidates |
 |---|---:|---:|---:|
@@ -28,25 +33,27 @@ Training on the full review archive would duplicate some speech. Durations sum a
 | Urdu | 0 | 2 | 2 |
 | **Total** | **951** | **22** | **973** |
 
+</details>
+
 ## Selection rules
 
 ### 1. How are conversations split into speaker turns?
 
-[Segmentation](src/segmentation/) uses Silero VAD to locate speech, pyannote to identify speaker changes and CAM++ embeddings to group turns by speaker. The pipeline extracts 16 kHz mono clips and retains their source offsets. Two people can speak on the same channel, so mono extraction alone cannot isolate a voice.
+[Segmentation](src/segmentation/) uses Silero VAD to detect speech, pyannote to locate speaker changes and CAM++ embeddings to group turns by speaker. The 16 kHz mono clips retain source offsets. Overlapping voices can still share a channel.
 
-### 2. How is the language identified on short turns?
+### 2. How is language identified for short utterances?
 
-Whisper Large V3 provides both multilingual language scores and a transcript for comparison in one pass. A short reply may contain too little speech to identify its language. The pipeline can leave the language undetermined and use nearby turns from the same speaker and channel to guide decoding. Context alone cannot approve a clip.
+Whisper Large V3 returns language scores and comparison text in one pass. Short replies can remain unclassified. Nearby turns on the same channel, especially from the same speaker, guide decoding but cannot establish eligibility.
 
-[Optional MMS LID 126](src/language/lid_check.py) classifies the audio separately from Whisper. This helps detect routing errors that could otherwise produce plausible text in the wrong script.
+[Optional MMS LID 126](src/language/lid_check.py) checks the audio independently to catch language errors that could produce plausible text in the wrong script.
 
 ### 3. Which transcript is retained?
 
-[IndicConformer CTC](src/transcription/indic_primary.py) supplies the training text because it decodes supported Indian languages in their original scripts. The language choice determines the vocabulary, so a routing error can affect the entire transcript. Whisper text remains available for comparison.
+[IndicConformer CTC](src/transcription/indic_primary.py) produces the training transcript in the original script. Selecting the wrong language changes the decoding vocabulary. Whisper text remains available for comparison.
 
 ### 4. What qualifies a transcript for training?
 
-For 164 candidates we compared IndicConformer with Whisper. For 809 others, SraVaani TDT provided a second recogniser when the Whisper comparison was inconclusive. SraVaani CTC shares the TDT encoder and served only as a diagnostic.
+We compared IndicConformer with Whisper for 164 candidates. For 809 others, SraVaani TDT provided an independent comparison when Whisper was inconclusive. SraVaani CTC shares the TDT encoder and served only as a diagnostic.
 
 We normalised Unicode, case, spacing and punctuation, then divided character edit distance by the longer text length. Empty outputs failed. The assignment used these limits alongside acoustic and integrity checks.
 
@@ -56,26 +63,26 @@ We normalised Unicode, case, spacing and punctuation, then divided character edi
 | Extended recovery | 0.80 | 25% |
 | Under two seconds | Parent pass plus context checks | 10% |
 
-These scores are screening signals. Two recognisers can omit the same word or agree on an incorrect one. Model agreement cannot establish transcription accuracy.
+Model agreement cannot establish accuracy. Both recognisers can omit or mishear the same word.
 
 ### 5. How are incomplete or hallucinated transcripts detected?
 
-[Validation](src/validation/validate.py) flags repetition, implausible character rates, missing words, timing anomalies and conflicts between predicted text and detected speech. For example, repeated text over a short speech interval warrants review even if the language score is high.
+[Validation](src/validation/validate.py) flags repetition, implausible character rates, missing words, timing errors and conflicts with detected speech. Repeated text over a brief interval warrants review even with a high language score.
 
-### 6. What happens when signals disagree?
+### 6. What happens when validation signals disagree?
 
-A close text match cannot resolve a speaker or language conflict. The assignment [recovery passes](src/recovery/) revisited uncertain turns and repeated the checks. The final training manifest excludes 22 candidates with outstanding warnings.
+A close text match cannot resolve speaker or language conflicts. The [recovery passes](src/recovery/) rechecked uncertain clips. Unresolved cases stayed out of training.
 
-Short-turn recovery required at least one second of audio, supporting nearby turns and speaker checks. The tighter 10% limit applied to 155 candidates under two seconds. Rebuilt utterances retained source samples and required CTC evidence across the joined turns.
-
-For disputed speaker assignments, WeSpeaker ResNet34 supplied a second embedding model to check whether a clip matched another voice on the channel. These checks required two supporting references from the same recording and channel, a second match of at least 0.50 and a margin of 0.05 over competing speakers.
+- **Short turns.** Recovery required at least one second of audio, supporting nearby turns and speaker checks. The tighter 10% limit applied to 155 candidates under two seconds.
+- **Boundaries.** Rebuilt utterances retained source samples and required CTC evidence across the joined turns.
+- **Disputed speakers.** WeSpeaker ResNet34 checked for competing voices. Confirmation required two references from the same recording and channel, a second match of at least 0.50 and a margin of 0.05 over competing speakers.
 
 ### 7. Which metadata accompanies each clip?
 
-Audio is 16 kHz, 16-bit mono PCM WAV. Use `split` and `default_training` for the final decision. Earlier flags can reflect a previous screening pass.
+Each 16 kHz mono PCM16 WAV record links source offsets, speaker, language and transcript to validation evidence. Use `split` and `default_training` for the final decision. Earlier flags may persist.
 
 <details>
-<summary>Look up a field</summary>
+<summary><strong>Metadata field reference</strong></summary>
 
 | Fields | Meaning |
 |---|---|
@@ -92,20 +99,36 @@ Whisper word times apply only to the Whisper transcript.
 
 </details>
 
-## Scaling beyond the assignment
+<a name="scaling-beyond-the-assignment"></a>
 
-The runner processes local batches. For larger jobs, keep each recording together so workers retain speaker and language context. Separate CPU decoding from GPU inference. Cache by audio hash, model revision and settings. Retry failed batches independently and check for duplicate clips and shared sources before merging manifests. Thousands of hours remain untested.
+## Scalability and Large-Scale Processing
 
-See the [reproducibility guide](docs/reproducibility.md) for new batches, archive checks and the private inputs required to reconstruct the assignment.
+**Implemented**
+
+- The [runner](src/pipeline.py) isolates local batches in separate run directories. It checks clip IDs and audio hashes before reusing compatible predictions.
+- [Local transcription](src/transcription/transcribe.py) caches individual predictions. The [full Colab job](scripts/colab/package_full.py) saves checkpoints so interrupted processing can resume.
+- The [submission verifier](scripts/release/verify_submission.py) checks for duplicate clips and detects shared recordings or audio hashes across training and evaluation.
+
+**Proposed for several thousand hours**
+
+- Process recordings in parallel, keeping each recording on one worker to preserve speaker identities and neighbouring language context.
+- Separate CPU decoding and segmentation from GPU inference. Batch clips of similar lengths to reduce padding.
+- Key shared caches by audio hash, model revision and configuration. Record completed batches so workers can retry only failed batches.
+- Reserve evaluation recordings before distributing work. Check source and clip hashes across batches before merging manifests to prevent duplication and leakage.
+- Prioritise clips with conflicting language, speaker or transcript evidence for human review.
+
+Throughput at this scale remains unbenchmarked. Exact [historical reconstruction](docs/reproducibility.md#historical-reconstruction) requires private recordings, saved predictions and intermediate artefacts.
 
 ## Evaluation and limits
 
-Of 204 reserved clips from 10 recordings, 30 passed automated screening. **14.7% is the automated acceptance rate.** The other 174 had at least one flag. No recording or clip hash overlapped the candidates.
+Of 204 reserved clips from 10 recordings, 30 passed and 174 were flagged. The **automated acceptance rate was 14.7%**. No recording or clip hash overlapped the training candidates.
 
-All 30 passes were labelled Gujarati, and 29 came from one recording. The evaluation split was revised during development, which limits how well the result predicts performance on unseen recordings. Speaker identities across recordings are unknown. Without human reference transcripts, these results cannot establish word or character error rates.
+- All 30 accepted clips were labelled Gujarati. Of these, 29 came from one recording.
+- The evaluation split changed during development. Speaker identities across recordings are unknown, limiting conclusions about generalisation.
+- Human-reference word error rate (WER) and character error rate (CER) remain unmeasured.
 
 <details>
-<summary>Why were 174 clips flagged?</summary>
+<summary><strong>Why were 174 clips flagged?</strong></summary>
 
 92 had one flag and 82 had several. Only 14 failed solely because they were shorter than one second.
 
@@ -119,7 +142,7 @@ All 30 passes were labelled Gujarati, and 29 came from one recording. The evalua
 </details>
 
 <details>
-<summary>What happened on fresh audio?</summary>
+<summary><strong>Fresh audio experiments</strong></summary>
 
 Synthetic Hindi and Tamil produced three speech clips. All went to review for uncertain language. Silence produced no training clip.
 
