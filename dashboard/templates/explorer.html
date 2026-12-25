@@ -144,10 +144,9 @@ textarea{resize:vertical;min-height:65px;border-radius:8px;padding:9px 12px;font
 .saved{color:var(--green);font-size:11px;font-weight:600}
 .verified{display:inline-flex;align-items:center;gap:4px;color:var(--green);font-weight:650;font-size:12px}
 .verified svg{width:15px;height:15px}
-.verifiedCount{min-height:28px;padding:4px 9px;border-color:#b9e8da;background:#ebfaf5;color:var(--green);font-size:12px}
 td .verified{margin-left:7px;vertical-align:middle}
 @media(max-width:1100px){td .verified{font-size:0;gap:0}}
-@media(max-width:720px){.verifiedCount{order:4}.meta{gap:7px}}
+@media(max-width:720px){.meta{gap:7px}}
 .chart{padding:21px}
 .chart p,.guide p{color:var(--sub);font-size:13px;margin:5px 0 14px}
 .metric{display:grid;grid-template-columns:minmax(110px,1fr) minmax(50px,1.5fr) 55px;width:100%;gap:13px;align-items:center;text-align:left;font-size:13px;font-weight:500;border:0;padding:8px}
@@ -266,7 +265,6 @@ const fmt=n=>n.toLocaleString('en-US'),pct=n=>(n*100).toFixed(1)+'%',base=s=>s.s
 const languages=new Intl.DisplayNames(['en'],{type:'language'});
 const lang=c=>!c||c==='und'?'Uncertain':c==='bn'?'Bengali':languages.of(c)||c;
 const verified='<span class="verified" title="Model verified · The selected validator meets the agreement rule">'+icon('silver')+'Model verified</span>';
-const humanTime=s=>Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m '+Math.floor(s%60)+'s';
 const stamp=t=>{const n=Math.round(t*100);return Math.floor(n/6000)+':'+String(Math.floor(n%6000/100)).padStart(2,'0')+'.'+String(n%100).padStart(2,'0')};
 const at=r=>stamp(r.source_start/r.source_rate);
 const speak=r=>r.speaker_id?'S'+r.speaker_id.split('_s').pop():'Unknown';
@@ -307,9 +305,7 @@ const rank=Object.keys(decisions);
 const sourceOrder=(a,b)=>a.source.localeCompare(b.source)||a.source_start/a.source_rate-b.source_start/b.source_rate;
 rows.forEach(r=>r.search=[r.text,r.whisper_text,r.validator_text,r.id,r.source,r.speaker_id,lang(r.language),lang(r.hint)].join(' ').normalize().toLowerCase());
 rows.sort((a,b)=>rank.indexOf(a.route)-rank.indexOf(b.route)||Number(!!a.text_issue)-Number(!!b.text_issue)||sourceOrder(a,b));
-$('overview').innerHTML=[['clock',humanTime(info.seconds)],['folder',info.recordings+' recordings'],['wave','16 kHz mono']].map(([i,t])=>'<span>'+icon(i)+t+'</span>').join('');
-$('overview').insertAdjacentHTML('afterbegin','<button class="verifiedCount" id="showVerified" title="Show clips meeting the agreement rule">'+icon('silver')+fmt(rows.filter(r=>r.model_verified).length)+' model verified</button>');
-$('showVerified').onclick=()=>{clear();$('delta').value='agree';change('library');filtering()};
+$('overview').innerHTML=[['folder',info.recordings+' recordings'],['wave','16 kHz mono']].map(([i,t])=>'<span>'+icon(i)+t+'</span>').join('');
 $('stats').innerHTML=rank.map(k=>'<button class="stat '+k+'" data-route="'+k+'"><span class="icon">'+icon(k==='all'?'stack':k)+'</span><span><small>'+decisions[k]+'</small><b>'+fmt(k==='all'?rows.length:(info.routes[k]||0))+'</b></span></button>').join('');
 $('footer').textContent='Machine transcripts require verification · '+fmt(info.withheld)+' withheld intervals have no exported audio.';
 function filtering(){
